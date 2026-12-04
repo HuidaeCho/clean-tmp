@@ -1,6 +1,6 @@
 #!/bin/sh
-# cleantmp: Remove old files and empty directories from /tmp
-# Based on cleantmp2.0 by Guy Geens (1997)
+# clean-tmp: Remove old files and empty directories from /tmp
+# Inspired by cleantmp2.0 by Guy Geens (1997)
 # https://linuxgazette.net/issue20/followup.html
 
 export PATH=/usr/bin:/bin
