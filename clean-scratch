@@ -6,7 +6,6 @@ export PATH=/usr/bin:/bin
 dir=/scratch
 mindepth=2
 days=7
-age=+$((days - 1))
 
 if [ $# -gt 1 ] || { [ $# -eq 1 ] && [ "$1" != -n ]; }; then
     echo "Usage: $0 [-n]" >&2
@@ -21,6 +20,7 @@ else
     set -- -print
 fi
 
+age=+$((days - 1))
 find "$dir" -xdev -depth -mindepth $mindepth -ignore_readdir_race \
     -ctime $age -mtime $age \
     \( \
