@@ -1,0 +1,38 @@
+#!/bin/sh
+# cleantmp: Remove old files and empty directories from /tmp
+# Based on cleantmp2.0 by Guy Geens (1997)
+# https://linuxgazette.net/issue20/followup.html
+
+export PATH=/usr/bin:/bin
+
+tmpdir=/tmp
+days=7
+age="+$((days - 1))"
+
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != -n ]; }; then
+    echo "Usage: $0 [-n]" >&2
+    exit 1
+fi
+
+if [ "$(id -u)" -eq 0 ] && [ "${1-}" != -n ]; then
+    set -- -delete -print
+else
+    echo "Dry run"
+    set -- -print
+fi
+
+find "$tmpdir" -xdev -depth -mindepth 1 -ignore_readdir_race \
+    ! -path '*/.*-unix' \
+    ! -path '*/.*-unix/*' \
+    -ctime "$age" -mtime "$age" \
+    \( \
+        \( -type f -o -type l \) -atime "$age" \
+        ! \( -uid 0 \( \
+            -name '.X*lock' \
+            -o -name 'quota.user' \
+            -o -name 'quota.group' \
+        \) \) \
+        -o \
+        -type d -empty \
+        ! \( -uid 0 -name 'lost+found' \) \
+    \) "$@"
