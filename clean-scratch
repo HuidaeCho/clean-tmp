@@ -3,26 +3,28 @@
 
 export PATH=/usr/bin:/bin
 
-scratch_dir=/scratch
+dir=/scratch
+mindepth=2
 days=7
-age="+$((days - 1))"
+age=+$((days - 1))
 
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != -n ]; }; then
+if [ $# -gt 1 ] || { [ $# -eq 1 ] && [ "$1" != -n ]; }; then
     echo "Usage: $0 [-n]" >&2
     exit 1
 fi
 
-if [ "$(id -u)" -eq 0 ] && [ "${1-}" != -n ]; then
+# if id -u fails for some reason, fall back to an empty string
+if [ "$(id -u)" = 0 ] && [ "${1-}" != -n ]; then
     set -- -delete -print
 else
     echo "Dry run"
     set -- -print
 fi
 
-find "$scratch_dir" -xdev -depth -mindepth 2 -ignore_readdir_race \
-    -ctime "$age" -mtime "$age" \
+find "$dir" -xdev -depth -mindepth $mindepth -ignore_readdir_race \
+    -ctime $age -mtime $age \
     \( \
-        \( -type f -o -type l \) -atime "$age" \
+        \( -type f -o -type l \) -atime $age \
         -o \
         -type d -empty \
     \) "$@"
